@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Design 2.0 — Walkthrough Agenda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#17130F; --bg2:#1E1A17; --surface:#241E1A; --surface-hi:#2C251F;
+    --coral:#EA6A47; --coral-lite:#F4885F; --gold:#F0C566;
+    --text:#FBF7F0; --text-dim:rgba(251,247,240,0.82); --text-dim2:rgba(251,247,240,0.62);
+    --line:rgba(234,106,71,0.28);
+    --sans:'Inter',system-ui,-apple-system,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans);
+    background:
+      radial-gradient(1100px 640px at 80% -10%, rgba(234,106,71,0.14), transparent 60%),
+      radial-gradient(820px 540px at 6% 110%, rgba(240,197,102,0.07), transparent 55%),
+      var(--bg);
+    color:var(--text); min-height:100vh; overflow-x:hidden; position:relative;
+    -webkit-font-smoothing:antialiased; letter-spacing:-0.005em;
+  }
+  body::before{
+    content:""; position:fixed; inset:0;
+    background-image:radial-gradient(rgba(251,247,240,0.04) 1px, transparent 1px);
+    background-size:28px 28px;
+    mask-image:radial-gradient(circle at 50% 42%, #000 0%, transparent 82%);
+    -webkit-mask-image:radial-gradient(circle at 50% 42%, #000 0%, transparent 82%);
+    pointer-events:none; z-index:0;
+  }
+  .wrap{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:38px 52px 44px}
+
+  /* header */
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+  .brand-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 14px 3px rgba(234,106,71,.7)}
+  .eyebrow{font-size:15px;letter-spacing:.26em;text-transform:uppercase;color:var(--coral-lite);font-weight:700}
+  h1{font-weight:800;font-size:clamp(38px,4.6vw,60px);line-height:1.0;letter-spacing:-.02em}
+  h1 .accent{color:var(--coral-lite)}
+  .subtitle{margin-top:16px;color:var(--text-dim);font-size:19px;max-width:640px;line-height:1.5;font-weight:500}
+  .runtime{text-align:right;flex-shrink:0;border:1px solid var(--line);border-radius:16px;padding:16px 24px;background:linear-gradient(160deg, rgba(44,37,31,.7), rgba(30,26,23,.4))}
+  .runtime .lbl{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--text-dim2);font-weight:700}
+  .runtime .val{font-size:34px;font-weight:800;color:var(--text);margin-top:6px;line-height:1;letter-spacing:-.02em}
+  .runtime .val span{color:var(--gold)}
+
+  /* rail */
+  .rail-zone{margin-top:46px;position:relative}
+  .rail{position:relative;height:126px}
+  .rail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .nodes{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center}
+  .node{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;background:none;border:none;font-family:var(--sans);color:inherit;flex:1}
+  .orb{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%, var(--surface-hi), var(--bg2));border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;color:var(--text-dim);transition:all .34s cubic-bezier(.2,.7,.2,1);position:relative;z-index:3}
+  .node .tag{margin-top:16px;font-size:16px;color:var(--text-dim);font-weight:600;text-align:center;max-width:170px;transition:color .3s ease;line-height:1.25}
+  .node .time{margin-top:6px;font-size:14px;color:var(--text-dim2);font-weight:600;font-variant-numeric:tabular-nums}
+  .node:hover .orb{border-color:var(--coral);color:var(--text);transform:translateY(-2px)}
+  .node:hover .tag{color:var(--text)}
+  .node.active .orb{background:radial-gradient(circle at 35% 30%, var(--coral-lite), var(--coral));border-color:var(--coral-lite);color:#2b0f06;transform:scale(1.14);box-shadow:0 0 30px 6px rgba(234,106,71,.6), 0 0 70px 14px rgba(234,106,71,.24)}
+  .node.active .tag{color:var(--text);font-weight:700}
+  .node.active .time{color:var(--coral-lite)}
+
+  /* detail stage — FIXED FRAME */
+  .stage{margin-top:44px;position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(155deg, rgba(44,37,31,.72), rgba(24,20,17,.5));border:1px solid var(--line);box-shadow:0 30px 80px -34px rgba(0,0,0,.7), 0 0 60px -34px rgba(234,106,71,.3)}
+  .stage::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--coral),var(--gold),transparent);opacity:.85}
+  .stage-inner{padding:38px 46px;display:grid;grid-template-columns:1.1fr 1fr;gap:48px;position:relative;align-items:start;min-height:320px;align-content:start}
+  .stage-lead .idx{font-size:16px;color:var(--gold);letter-spacing:.02em;margin-bottom:12px;font-weight:700;display:flex;align-items:center;gap:12px}
+  .stage-lead .idx::before{content:"";width:30px;height:2px;background:var(--gold);opacity:.7;border-radius:2px}
+  .stage-lead h2{font-weight:800;font-size:clamp(30px,3.2vw,42px);line-height:1.05;letter-spacing:-.02em}
+  .stage-lead .window{display:inline-flex;align-items:center;gap:9px;margin-top:18px;font-size:16px;color:var(--coral-lite);font-weight:700;border:1px solid var(--line);border-radius:100px;padding:8px 17px;background:rgba(234,106,71,.08);font-variant-numeric:tabular-nums}
+  .stage-lead .window .clock{width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 8px var(--coral)}
+  .stage-lead .desc{margin-top:22px;color:var(--text-dim);font-size:19px;line-height:1.55;max-width:480px;font-weight:500}
+  .stage-lead .desc strong{color:var(--text);font-weight:700}
+  .beats .beats-lbl{font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--text-dim2);font-weight:700;margin-bottom:20px}
+  .beat{display:flex;gap:16px;padding:15px 0;border-bottom:1px solid rgba(251,247,240,.08)}
+  .beat:last-child{border-bottom:none}
+  .beat .bdot{flex-shrink:0;width:30px;height:30px;border-radius:9px;margin-top:1px;background:rgba(234,106,71,.12);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--coral-lite);font-weight:800;font-variant-numeric:tabular-nums}
+  .beat .btxt{font-size:18px;line-height:1.45;color:var(--text-dim);font-weight:500}
+  .beat .btxt b{color:var(--text);font-weight:700}
+  .payoff{grid-column:1 / -1;margin-top:4px;display:flex;align-items:center;gap:15px;padding:18px 22px;border-radius:14px;background:linear-gradient(100deg, rgba(240,197,102,.12), rgba(234,106,71,.07));border:1px solid rgba(240,197,102,.28)}
+  .payoff .plabel{flex-shrink:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--gold);border:1px solid rgba(240,197,102,.4);border-radius:100px;padding:5px 12px}
+  .payoff .ptxt{font-size:17px;line-height:1.45;color:var(--text);font-weight:500}
+  .payoff .ptxt b{color:var(--gold);font-weight:800}
+  .fade{animation:fadeUp .42s cubic-bezier(.2,.7,.2,1)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .hint{margin-top:26px;display:flex;justify-content:center;gap:26px;color:var(--text-dim2);font-size:14px;font-weight:600}
+  .hint kbd{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 9px;color:var(--text-dim);font-size:13px;font-weight:700}
+  @media(max-width:900px){.wrap{padding:30px 22px 40px}.stage-inner{grid-template-columns:1fr;gap:30px;padding:30px 26px;min-height:0}.node .tag{font-size:13px;max-width:100px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="head-left">
+      <div class="brand-row"><span class="dot"></span><span class="eyebrow">Today's Walkthrough</span></div>
+      <h1>Claude Design 2.0<br><span class="accent">Design to Deployable</span></h1>
+      <p class="subtitle">One real project, start to finish. Every 2.0 feature shown in context, not as a feature tour. Here's the route we're taking.</p>
+    </div>
+    <div class="runtime"><div class="lbl">Runtime</div><div class="val">21<span>–</span>23<span> min</span></div></div>
+  </header>
+
+  <div class="rail-zone">
+    <div class="rail">
+      <svg viewBox="0 0 1000 126" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="8" y1="29" x2="992" y2="29" stroke="rgba(234,106,71,0.30)" stroke-width="2.5"/>
+        <line x1="8" y1="29" x2="992" y2="29" stroke="rgba(251,247,240,0.06)" stroke-width="1" stroke-dasharray="2 9"/>
+      </svg>
+      <div class="nodes" id="nodes"></div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage"><div class="stage-inner" id="stageInner"></div></div>
+
+  <div class="hint">
+    <span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> step through</span>
+    <span><kbd>1</kbd> to <kbd>5</kbd> jump to stage</span>
+    <span>click any station</span>
+  </div>
+</div>
+
+<script>
+/* ============ CONTENT — edit only this block per video ============ */
+const HEADER = {
+  eyebrow:"Today's Walkthrough",
+  titleTop:"Claude Design 2.0",
+  titleAccent:"Design to Deployable",
+  subtitle:"One real project, start to finish. Every 2.0 feature shown in context, not as a feature tour. Here's the route we're taking.",
+  runtime:["21","–","23"," min"]
+};
+const STAGES = [
+  { n:"1", tag:"What Changed", time:"0:30 – 3:00", idx:"Section One", title:"What Actually Changed",
+    desc:"Four <strong>functional</strong> changes in 2.0, walked through with the real UI for each. No marketing fluff, no filler.",
+    beats:[
+      "<b>Credits model</b>: the drain that was killing v1, now fixed.",
+      "<b>Canvas editing</b>: how the new editing surface behaves.",
+      "<b>Image input</b>: feeding references into the canvas.",
+      "<b>Model selection</b>: the new options, previewed here."
+    ] },
+  { n:"2", tag:"First Real Build", time:"3:00 – 9:00", idx:"Section Two", title:"The First Real Build",
+    desc:"Import a <strong>GitHub repo and a reference image</strong>, then have Claude Design rebuild the UI from scratch. Real output, warts and all.",
+    beats:[
+      "Import the repo and reference image together.",
+      "Prompt a full UI reconstruction.",
+      "Show the real output, <b>including where it gets it wrong.</b>",
+      "Call out <b>why</b> it breaks, not just that it does."
+    ] },
+  { n:"3", tag:"Design System", time:"9:00 – 14:00", idx:"Section Three", title:"Design System Setup",
+    desc:"Build a <strong>reusable component library</strong> inside the canvas so you're not re-prompting the same components fifty times.",
+    beats:[
+      "Set up components once, reuse across the project.",
+      "Prompt for consistency: <b>colours, type, spacing.</b>",
+      "Stop it inventing new styles mid-project."
+    ] },
+  { n:"4", tag:"Editing and Export", time:"14:00 – 19:30", idx:"Section Four", title:"Canvas Editing and Export",
+    desc:"Layer your <strong>own edits</strong> on top of Claude's output, then run the export workflow. A UI you can't ship is art, not work.",
+    beats:[
+      "Manual canvas edits over the generated output.",
+      "Export formats: <b>what works, what breaks.</b>",
+      "What you can <b>actually hand off to a dev.</b>"
+    ] },
+  { n:"5", tag:"Token Tip", time:"19:30 – 21:30", idx:"Section Five", title:"Token Tip and Model Selection",
+    desc:"The specific <strong>model selection tip</strong> promised at the start. Real token counts on screen. The numbers, not the vibe.",
+    beats:[
+      "The model selection move, shown live.",
+      "Token count difference on screen. <b>Real numbers.</b>"
+    ],
+    payoff:"This one change cuts token usage by roughly <b>40%</b>." }
+];
+/* ============ end content block ============ */
+
+const nodesEl=document.getElementById('nodes'), stageInner=document.getElementById('stageInner');
+let current=0;
+document.querySelector('.eyebrow').textContent=HEADER.eyebrow;
+document.querySelector('h1').innerHTML=`${HEADER.titleTop}<br><span class="accent">${HEADER.titleAccent}</span>`;
+document.querySelector('.subtitle').textContent=HEADER.subtitle;
+document.querySelector('.runtime .val').innerHTML=`${HEADER.runtime[0]}<span>${HEADER.runtime[1]}</span>${HEADER.runtime[2]}<span>${HEADER.runtime[3]}</span>`;
+
+STAGES.forEach((s,i)=>{
+  const btn=document.createElement('button');
+  btn.className='node';
+  btn.innerHTML=`<div class="orb">${s.n}</div><div class="tag">${s.tag}</div><div class="time">${s.time}</div>`;
+  btn.addEventListener('click',()=>select(i));
+  nodesEl.appendChild(btn);
+});
+function render(s){
+  const beatsHTML=s.beats.map((b,i)=>`<div class="beat"><span class="bdot">${i+1}</span><span class="btxt">${b}</span></div>`).join('');
+  const payoffHTML=s.payoff?`<div class="payoff"><span class="plabel">Payoff</span><span class="ptxt">${s.payoff}</span></div>`:'';
+  stageInner.innerHTML=`
+    <div class="stage-lead">
+      <div class="idx">${s.idx}</div>
+      <h2>${s.title}</h2>
+      <div class="window"><span class="clock"></span>${s.time}</div>
+      <p class="desc">${s.desc}</p>
+    </div>
+    <div class="beats"><div class="beats-lbl">In this section</div>${beatsHTML}</div>
+    ${payoffHTML}`;
+  stageInner.classList.remove('fade'); void stageInner.offsetWidth; stageInner.classList.add('fade');
+}
+function select(i){current=i;[...nodesEl.children].forEach((n,j)=>n.classList.toggle('active',j===i));render(STAGES[i]);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')select((current+1)%STAGES.length);
+  else if(e.key==='ArrowLeft')select((current-1+STAGES.length)%STAGES.length);
+  else if(e.key>='1'&&e.key<='9'&&+e.key<=STAGES.length)select(+e.key-1);
+});
+select(0);
+</script>
+</body>
+</html>
